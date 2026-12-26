@@ -1,0 +1,45 @@
+{
+  "name": "agent-watch",
+  "version": "0.4.2",
+  "description": "A live, animated pane showing what the main conversation and every subagent is doing right now",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "character": {
+      "type": "string",
+      "title": "角色",
+      "description": "每個 agent 用哪個小人：clawd（Claude 的小螃蟹）、stick（火柴人）、castorice（遐蝶）、cyrene（昔漣）、firefly（流螢），或 mix（主對話用 Clawd，其他 agent 輪流分配）",
+      "default": "clawd",
+      "options": [
+        "clawd",
+        "stick",
+        "castorice",
+        "cyrene",
+        "firefly",
+        "mix"
+      ]
+    },
+    "subagent": {
+      "type": "string",
+      "title": "subagent 角色",
+      "description": "派出的 subagent 用哪個小人：clawd（最省空間，兩行高）、stick（三行）、cyrene（昔漣，五行）、firefly（流螢，五行）、castorice（遐蝶，八行）",
+      "default": "clawd",
+      "options": [
+        "clawd",
+        "stick",
+        "cyrene",
+        "firefly",
+        "castorice"
+      ]
+    },
+    "size": {
+      "type": "string",
+      "title": "小人大小",
+      "description": "small：整隻小人等比例縮小（Clawd 兩行高）；large：原尺寸（Clawd 三行高）",
+      "default": "small",
+      "options": [
+        "small",
+        "large"
+      ]
+    }
+  }
+}
