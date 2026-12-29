@@ -43,9 +43,10 @@ Claude Code 的 mod：用會動的 Clawd（Claude 的小螃蟹）即時顯示每
 
 ## 設定（`/config` → agent-watch）
 
-- **角色**：`clawd`（預設）、`stick`（火柴人）、`castorice`（遐蝶）、`cyrene`（昔漣）、`firefly`（流螢），或 `mix`（主對話用 Clawd，其他 agent 輪流分配）。
-- **subagent 角色**：`clawd`（預設，兩行高）、`stick`（三行）、`cyrene`（五行）、`firefly`（五行）、`castorice`（八行）。
-- **小人大小**：`small`（預設，整隻等比例縮小，Clawd 2 行高）或 `large`（原尺寸，3 行高）。
+- **角色**：`clawd`（預設）、`stick`（火柴人）、`castorice`（遐蝶）、`cyrene`（昔漣）、`firefly`（流螢）、`jhin`（燼）、`ezreal`（伊澤瑞爾）、`teemo`（提摩），或 `mix`（主對話用 Clawd，其他 agent 輪流分配）。
+- **subagent 角色**：`clawd`（預設，兩行高）、`stick`（三行）、`cyrene`（五行）、`firefly`（五行）、`jhin`（五行）、`ezreal`（五行）、`teemo`（五行）、`castorice`（八行）。
+- **subagent 大小**：`small`（預設）或 `large`（原尺寸）。超過 3 個 subagent 同時工作時自動用小號。
+- **小人大小**（主對話）：`small`（預設，整隻等比例縮小，Clawd 2 行高）或 `large`（原尺寸，3 行高）。
 
 ## 檔案
 
@@ -60,6 +61,9 @@ hooks/
     stick.ts          火柴人：最精簡的角色範例（沒有小號，就照原尺寸畫）
     cyrene.ts         昔漣：手畫；大號有七種表情和動作道具，小號（subagent）13×10 像素
     firefly.ts        流螢：手畫，格式同昔漣，另有抱枕頭睡覺的圖
+    jhin.ts           燼：照美術圖手畫，一直舉著黑金長槍
+    ezreal.ts         伊澤瑞爾：照美術圖手畫，拳套一直發著藍光
+    teemo.ts          提摩：照美術圖手畫，一直扛著吹箭
     bust.ts           大號半身像共用的道具和動作
     index.ts          角色清單
 types/index.d.ts      $.state 的型別

@@ -111,7 +111,7 @@ type OpenFile = (key: string) => void | Promise<void>
 
 // Bump VIEW_VERSION whenever ViewData changes shape. The Client keys carry it,
 // so a reload mounts fresh instances instead of feeding new code old props.
-const VIEW_VERSION = 17
+const VIEW_VERSION = 18
 export const PANE_CLIENT_KEY = `agents-v${VIEW_VERSION}`
 export const BAND_CLIENT_KEY = `band-v${VIEW_VERSION}`
 export const SPINNER_CLIENT_KEY = `spinner-v${VIEW_VERSION}`
@@ -431,15 +431,15 @@ function fit(data: ViewData, items: TreeItem[], room: number): { shown: TreeItem
 
 /** The pane's look: deep aubergine, lavender titles, teal for what moves. */
 export const PANE_THEME = {
-  background: '#1b1526',
-  title: '#c9b0ff',
+  background: '#0f1c36',
+  title: '#a9c8ff',
   accent: '#5eead4',
-  line: '#5d4a82',
-  soft: '#9a88c2',
-  text: '#ece4ff',
+  line: '#3a5688',
+  soft: '#8fa6cf',
+  text: '#e4edff',
   added: '#5eead4',
   removed: '#f49ac1',
-  room: '#b48cff',
+  room: '#6ea2ff',
   warn: '#f5c46b',
 } as const
 
@@ -1683,7 +1683,7 @@ const MIN_LIST = 28
 
 /**
  * The main conversation large on the left, its character over its name and
- * what it does; the agents it started listed down the right, small, each on
+ * what it does; the agents it started listed down the right, each on
  * its branch, or below it where `width` is too narrow for both. `room`: the
  * rows the list may take.
  */
@@ -1702,7 +1702,9 @@ function drawMainAside(
   const row = root.row
   const time = timeOf(row, data.now)
   const mainWidth = Math.max(16, sprite.width)
-  const isBeside = width - mainWidth - 2 >= MIN_LIST
+  // A wide subagent needs room for its text beside it too.
+  const minList = Math.max(MIN_LIST, (data.subCharacters[0]?.width ?? 0) + 22)
+  const isBeside = width - mainWidth - 2 >= minList
   const main = (
     <Box flexDirection="column" flexShrink={0} width={mainWidth} marginRight={branches.length > 0 ? 0 : 2}>
       {sprite.lines.map((_, i) => drawSpriteRow(el, sprite, i))}

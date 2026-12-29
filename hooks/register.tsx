@@ -735,6 +735,9 @@ function statusLineOf(rows: Row[]): string | undefined {
   return `agent-watch: ${working.length} 個工作中（${names.join('、')}）`
 }
 
+/** More subagents at work than this are drawn small: large ones would outgrow what a surface takes. */
+const MAX_LARGE_SUBAGENTS = 3
+
 export const register: Register = (on, options) => {
   const choice = typeof options.character === 'string' ? options.character : DEFAULT_CHARACTER
   // `small`: each character scaled down, every part kept; `large`: full size.
@@ -743,15 +746,20 @@ export const register: Register = (on, options) => {
   // The pane has room: its agents at full size; its rooms small.
   const paneCast = castOf(choice, 'large').characters
   const roomCast = castOf(choice, 'small').characters
-  // Subagents: the `subagent` option's character, small; Clawd unless picked.
+  // Subagents: the `subagent` option's character at the `subagentSize` size; a
+  // small Clawd unless picked. With many at work they are drawn small anyway.
   const subChoice = typeof options.subagent === 'string' ? options.subagent : DEFAULT_CHARACTER
-  const subCast = [characterById(subChoice, 'small')]
+  const subSize: Size = options.subagentSize === 'large' ? 'large' : 'small'
+  const subCastOf = (rows: Row[]): CharacterData[] => {
+    const working = rows.filter(row => row.key !== 'main' && isActive(row)).length
+    return [characterById(subChoice, working > MAX_LARGE_SUBAGENTS ? 'small' : subSize)]
+  }
 
   on('session.start', async ($, e, next) => {
     const root = $.plugin.root
     log(
       $,
-      `session.start: root=${root} character=${choice} size=${size} cast=${characters.map(one => one.id).join(',')} subagent=${subCast.map(one => one.id).join(',')}`,
+      `session.start: root=${root} character=${choice} size=${size} cast=${characters.map(one => one.id).join(',')} subagent=${subChoice} subagentSize=${subSize}`,
     )
 
     try {
@@ -1120,7 +1128,7 @@ export const register: Register = (on, options) => {
       brain: thinker,
       rows: paneRows,
       characters: withActions(paneCast, new Set(['idle', ...paneRows.flatMap(actionChainOf)])),
-      subCharacters: withActions(subCast, new Set(['idle', ...paneRows.flatMap(actionChainOf)])),
+      subCharacters: withActions(subCastOf(paneRows), new Set(['idle', ...paneRows.flatMap(actionChainOf)])),
       peerCharacters: withActions(
         roomCast,
         new Set(['idle', 'sleep', 'wait', 'think', 'work', ...peerRows.map(peer => `work.${peer.toolKind}`)]),
@@ -1182,7 +1190,7 @@ export const register: Register = (on, options) => {
       peerCharacters: [],
       rows,
       characters: withActions(characters, new Set(['idle', ...rows.flatMap(actionChainOf)])),
-      subCharacters: withActions(subCast, new Set(['idle', ...rows.flatMap(actionChainOf)])),
+      subCharacters: withActions(subCastOf(rows), new Set(['idle', ...rows.flatMap(actionChainOf)])),
       now,
       columns: e.props.bodyColumns,
       maxRows: e.props.maxRows,
@@ -1240,7 +1248,7 @@ export const register: Register = (on, options) => {
       peerCharacters: [],
       rows: tree,
       characters: withActions(characters, new Set(['idle', ...tree.flatMap(actionChainOf)])),
-      subCharacters: withActions(subCast, new Set(['idle', ...tree.flatMap(actionChainOf)])),
+      subCharacters: withActions(subCastOf(tree), new Set(['idle', ...tree.flatMap(actionChainOf)])),
       now,
       columns: e.viewport?.columns ?? 80,
       maxRows: 14,

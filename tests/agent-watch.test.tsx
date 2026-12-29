@@ -1,5 +1,8 @@
 import { cyrene } from '../hooks/characters/cyrene'
+import { ezreal } from '../hooks/characters/ezreal'
+import { teemo } from '../hooks/characters/teemo'
 import { firefly } from '../hooks/characters/firefly'
+import { jhin } from '../hooks/characters/jhin'
 import type { AgentInfo, On, ToolCallArgs } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
@@ -262,6 +265,42 @@ test('at the large size only the main conversation grows', { options: { size: 'l
   expect(await ui.find({ type: 'Text', text: /▘▘ ▝▝/, in: BAND_CLIENT_KEY })).toBeDefined()
   await ui.unmount()
 })
+
+test('the subagentSize option grows the subagents alone', { options: { subagentSize: 'large' } }, async ($, on) => {
+  await withAgents($, on, [EXPLORE])
+
+  const ui = await $.ui.mount({ ...SPINNER, surface: 'terminal' })
+  // The main conversation is small here, so full-size feet are the subagent's.
+  expect(await ui.find({ type: 'Text', text: /▘▘ ▝▝/, in: SPINNER_CLIENT_KEY })).toBeDefined()
+  await ui.unmount()
+})
+
+test('a crowd of subagents is drawn small whatever the option', { options: { subagentSize: 'large' } }, async ($, on) => {
+  await withAgents($, on, CROWD)
+
+  const ui = await $.ui.mount({ ...SPINNER, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /小人甲/, in: SPINNER_CLIENT_KEY })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /▘▘ ▝▝/, in: SPINNER_CLIENT_KEY })).toBeUndefined()
+  await ui.unmount()
+})
+
+test(
+  'three large Castorices still fit every drawing',
+  { options: { character: 'castorice', subagent: 'castorice', size: 'large', subagentSize: 'large' } },
+  async ($, on) => {
+    await withAgents($, on, CROWD.slice(0, 3))
+
+    const pane = await $.ui.mount({ ...PANE, props: { ...PANE.props, bodyColumns: 80 }, surface: 'terminal' })
+    expect(await pane.find({ type: 'Text', text: /小人丙/, in: PANE_CLIENT_KEY })).toBeDefined()
+    await pane.advance(900)
+    expect(await pane.find({ type: 'Text', text: /小人丙/, in: PANE_CLIENT_KEY })).toBeDefined()
+    await pane.unmount()
+
+    const spinner = await $.ui.mount({ ...SPINNER, surface: 'terminal' })
+    expect(await spinner.find({ type: 'Text', text: /小人甲/, in: SPINNER_CLIENT_KEY })).toBeDefined()
+    await spinner.unmount()
+  },
+)
 
 // ---------------------------------------------------------------------------
 // The pane
@@ -575,7 +614,7 @@ test('Castorice is pixel art at two sizes, every action from its own GIF', () =>
 })
 
 test('the hand-drawn busts have a prop for every action, large, and a bust, small', () => {
-  for (const spec of [cyrene, firefly]) {
+  for (const spec of [cyrene, firefly, jhin, ezreal, teemo]) {
   const large = characterById(spec.id, 'large')
   const small = characterById(spec.id, 'small')
   expect([large.width, large.height]).toEqual([32, 10])

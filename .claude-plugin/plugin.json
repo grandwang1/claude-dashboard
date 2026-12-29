@@ -7,7 +7,7 @@
     "character": {
       "type": "string",
       "title": "角色",
-      "description": "每個 agent 用哪個小人：clawd（Claude 的小螃蟹）、stick（火柴人）、castorice（遐蝶）、cyrene（昔漣）、firefly（流螢），或 mix（主對話用 Clawd，其他 agent 輪流分配）",
+      "description": "每個 agent 用哪個小人：clawd（Claude 的小螃蟹）、stick（火柴人）、castorice（遐蝶）、cyrene（昔漣）、firefly（流螢）、jhin（燼）、ezreal（伊澤瑞爾）、teemo（提摩），或 mix（主對話用 Clawd，其他 agent 輪流分配）",
       "default": "clawd",
       "options": [
         "clawd",
@@ -15,20 +15,36 @@
         "castorice",
         "cyrene",
         "firefly",
+        "jhin",
+        "ezreal",
+        "teemo",
         "mix"
       ]
     },
     "subagent": {
       "type": "string",
       "title": "subagent 角色",
-      "description": "派出的 subagent 用哪個小人：clawd（最省空間，兩行高）、stick（三行）、cyrene（昔漣，五行）、firefly（流螢，五行）、castorice（遐蝶，八行）",
+      "description": "派出的 subagent 用哪個小人：clawd（最省空間，兩行高）、stick（三行）、cyrene（昔漣，五行）、firefly（流螢，五行）、jhin（燼，五行）、ezreal（伊澤瑞爾，五行）、teemo（提摩，五行）、castorice（遐蝶，八行）",
       "default": "clawd",
       "options": [
         "clawd",
         "stick",
         "cyrene",
         "firefly",
+        "jhin",
+        "ezreal",
+        "teemo",
         "castorice"
+      ]
+    },
+    "subagentSize": {
+      "type": "string",
+      "title": "subagent 大小",
+      "description": "small：小號（遐蝶八行高）；large：原尺寸（遐蝶十行高、寬度加倍）。超過 3 個 subagent 同時工作時自動用小號",
+      "default": "small",
+      "options": [
+        "small",
+        "large"
       ]
     },
     "size": {

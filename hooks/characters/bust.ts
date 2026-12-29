@@ -23,9 +23,6 @@ export const PROP_PALETTE: Record<string, string> = {
 
 export type Face = 'open' | 'side' | 'down' | 'shut' | 'wink' | 'laugh' | 'sad'
 
-/** The bust's first row a face fills. */
-const FACE_TOP = 12
-
 /** What a character does, nine pixels wide. */
 const PROPS = {
   cloud1: ['..WWWWW..', '.WWWWWWW.', 'WWPWWWWWW', '.WWWWWWW.', '..WWWWW..', '.........', '.......WW', '........w'],
@@ -67,14 +64,20 @@ const NONE = '.'.repeat(PROP_WIDTH)
 
 /**
  * The actions of a bust: 20 rows, its face left out as six rows of `#`, which
- * each of `faces` fills.
+ * each of `faces` fills. `own`: props the character draws itself, over PROPS.
  */
-export function bustActions(bust: readonly string[], faces: Readonly<Record<Face, readonly string[]>>): ScaleSpec['actions'] {
+export function bustActions(
+  bust: readonly string[],
+  faces: Readonly<Record<Face, readonly string[]>>,
+  own: Readonly<Partial<Record<Prop, readonly string[]>>> = {},
+): ScaleSpec['actions'] {
+  /** The bust's first row a face fills. */
+  const faceTop = bust.findIndex(line => line.includes('#'))
   /** The bust with a face on, and a prop left of it, `drop` pixels down. */
   const large = (face: Face, prop?: Prop, drop = 4, ticks?: number): FrameSpec => {
-    const rows = prop === undefined ? [] : PROPS[prop]
+    const rows: readonly string[] = prop === undefined ? [] : (own[prop] ?? PROPS[prop])
     const pixels = bust.map(
-      (line, y) => `${rows[y - drop] ?? NONE}${line.replace(/#+/, faces[face][y - FACE_TOP] ?? '')}`,
+      (line, y) => `${rows[y - drop] ?? NONE}${line.replace(/#+/, faces[face][y - faceTop] ?? '')}`,
     )
     return ticks === undefined ? { pixels } : { pixels, ticks }
   }

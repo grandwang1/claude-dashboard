@@ -3,11 +3,14 @@
 import { castorice } from './castorice'
 import { clawd } from './clawd'
 import { cyrene } from './cyrene'
+import { ezreal } from './ezreal'
 import { firefly } from './firefly'
+import { jhin } from './jhin'
 import { stick } from './stick'
+import { teemo } from './teemo'
 import type { ActionData, CharacterData, CharacterSpec, FrameSpec, ScaleSpec, Size } from './types'
 
-export const CHARACTERS: readonly CharacterSpec[] = [clawd, stick, castorice, cyrene, firefly]
+export const CHARACTERS: readonly CharacterSpec[] = [clawd, stick, castorice, cyrene, firefly, jhin, ezreal, teemo]
 
 export const DEFAULT_CHARACTER = 'clawd'
 
