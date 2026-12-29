@@ -8,9 +8,10 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
 import { CHARACTERS, characterById, problemsOf } from '../hooks/characters'
+import { CODE_THEME, linesOf, runsOf } from '../hooks/code'
 import { diffOf } from '../hooks/diff'
 import { activityIn } from '../hooks/register'
-import { BAND_CLIENT_KEY, PANE_CLIENT_KEY, ROOM_HEIGHT, ROOM_WIDTH, SPINNER_CLIENT_KEY, modelNameOf, roomPixels } from '../hooks/view'
+import { BAND_CLIENT_KEY, PANE_CLIENT_KEY, PANE_THEME, ROOM_HEIGHT, ROOM_WIDTH, SPINNER_CLIENT_KEY, modelNameOf, roomPixels } from '../hooks/view'
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -403,6 +404,11 @@ test('an edit lands in the changed files, with its lines added and removed', asy
   await ui.unmount()
 })
 
+/** The edits whose diff is drawn. */
+async function editsIn(ui: { findAll: (query: { type: 'Box' }) => Promise<{ key?: unknown }[]> }): Promise<number> {
+  return (await ui.findAll({ type: 'Box' })).filter(one => String(one.key).startsWith('edit-')).length
+}
+
 test('a changed file opens its diff in the pane, and back', async ($, on) => {
   mock.clock(on)
   on('ui.scroll', () => ({}))
@@ -427,16 +433,16 @@ test('a changed file opens its diff in the pane, and back', async ($, on) => {
     await ui.press({ key: 'file:\\src\\app.ts' })
     expect(await ui.find({ type: 'Text', text: /第 2 次修改/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /第 1 次修改/ })).toBeDefined()
-    expect(await ui.findAll({ type: 'Code' })).toHaveLength(2)
+    expect(await editsIn(ui)).toBe(2)
     expect(await ui.find({ type: 'Text', text: /其他 session/ })).toBeUndefined()
     // The created file is the latest, so it comes before.
     await ui.press({ key: 'pick:\\src\\new.ts' })
     expect(await ui.find({ type: 'Text', text: /^new\.ts$/ })).toBeDefined()
-    expect(await ui.findAll({ type: 'Code' })).toHaveLength(1)
+    expect(await editsIn(ui)).toBe(1)
     await ui.press({ key: 'diff-next' })
-    expect(await ui.findAll({ type: 'Code' })).toHaveLength(2)
+    expect(await editsIn(ui)).toBe(2)
     await ui.press({ key: 'tab-dashboard' })
-    expect(await ui.findAll({ type: 'Code' })).toHaveLength(0)
+    expect(await editsIn(ui)).toBe(0)
     await ui.unmount()
   }
 })
@@ -525,7 +531,7 @@ test('many changed files: the list follows the one picked, same names told apart
   expect(await listed()).toBe(8)
   expect(await ui.find({ type: 'Button', key: pick(0) })).toBeDefined()
   expect(await ui.find({ type: 'Button', key: 'diff-next' })).toBeUndefined()
-  expect(await ui.findAll({ type: 'Code' })).toHaveLength(1)
+  expect(await editsIn(ui)).toBe(1)
   await ui.unmount()
 })
 
@@ -764,4 +770,54 @@ test('a room is lit and its monitor glows in the tool colour while busy, dark wh
   // Busy, Castorice stands in her own colours.
   const palette = Object.values(castorice.palette ?? {})
   expect(busy.some(row => row.slice(1, 17).some(hex => palette.includes(hex)))).toBe(true)
+})
+
+/** WCAG contrast of two #rrggbb colours. */
+function contrastOf(a: string, b: string): number {
+  const light = (hex: string): number => {
+    const [r, g, bl] = [1, 3, 5].map(i => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    }) as [number, number, number]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const [x, y] = [light(a), light(b)]
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+
+test('text and code can be read on the pane and on both tints', () => {
+  const { addedTint, removedTint, ...inks } = CODE_THEME
+  for (const ink of Object.values(inks)) {
+    for (const under of [PANE_THEME.background, addedTint, removedTint]) expect(contrastOf(ink, under)).toBeGreaterThan(4.5)
+  }
+  for (const ink of [PANE_THEME.soft, PANE_THEME.text, PANE_THEME.title, PANE_THEME.added, PANE_THEME.removed]) {
+    expect(contrastOf(ink, PANE_THEME.background)).toBeGreaterThan(7)
+  }
+})
+
+test('a diff is numbered per side, its code coloured without losing a character', () => {
+  expect(linesOf('@@ -7,2 +9,2 @@\n same\n-old\n+new\n@@ -20,1 +22,1 @@\n end').map(line => `${line.sign}${line.number}`)).toEqual([
+    ' 9', '-8', '+10', '@0', ' 22',
+  ])
+  const kinds = (text: string, path: string): string[] => runsOf(text, path).map(run => `${run.kind}:${run.text.trim()}`)
+  expect(kinds("const x = run('a // b') // why", 'a.ts')).toEqual([
+    'keyword:const', 'plain:x =', 'call:run', 'plain:(', "string:'a // b'", 'plain:)', 'comment:// why',
+  ])
+  expect(kinds('return 3 # why', 'a.py')).toEqual(['keyword:return', 'plain:', 'number:3', 'plain:', 'comment:# why'])
+  for (const text of ['', '  * in a comment', "it's `open ${x}", 'https://a.b/c?d=1#e', '個工作中（"字"）']) {
+    expect(runsOf(text, 'a.ts').map(run => run.text).join('')).toBe(text)
+  }
+})
+
+test('many long edits stay within what a tree may hold', async ($, on) => {
+  mock.clock(on)
+  on('ui.scroll', () => ({}))
+  const lines = Array.from({ length: 390 }, (_, i) => `+const a${i} = go('x', ${i}) // n`)
+  on('tool.run', () => ({ result: { structuredPatch: [{ oldStart: 1, oldLines: 0, newStart: 1, newLines: 390, lines }] } }))
+  for (let i = 0; i < 6; i++) await $.tool.call({ tool: 'Edit', file_path: '/src/big.ts', old_string: 'a', new_string: 'b' })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-diff' })
+  expect(await editsIn(ui)).toBe(2)
+  expect(await ui.find({ type: 'Text', text: /^390 \+ $/ })).toBeDefined()
+  await ui.unmount()
 })

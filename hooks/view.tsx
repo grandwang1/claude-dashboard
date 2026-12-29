@@ -434,8 +434,8 @@ export const PANE_THEME = {
   background: '#0f1c36',
   title: '#a9c8ff',
   accent: '#5eead4',
-  line: '#3a5688',
-  soft: '#8fa6cf',
+  line: '#4d6da8',
+  soft: '#a9bce0',
   text: '#e4edff',
   added: '#5eead4',
   removed: '#f49ac1',
@@ -1055,7 +1055,7 @@ function roomRuns(grid: string[][]): Run[][] {
 function drawDoing({ Text }: Draw, peer: PeerRow): RenderElement {
   if (!peer.isBusy) {
     return (
-      <Text color={PANE_THEME.soft} backgroundColor="#2f2644">
+      <Text color={PANE_THEME.soft} backgroundColor="#22345c">
         {' 💤 睡覺中 '}
       </Text>
     )
@@ -1236,7 +1236,7 @@ function drawPeers(el: Draw, data: ViewData, frame: number, roomCap = MAX_ROOMS)
   return (
     <Box flexDirection="column">
       {drawSectionTitle(el, '其他 session', '', counts)}
-      {data.peers.length === 0 && <Text dimColor>{'  '}沒有其他 session 在執行</Text>}
+      {data.peers.length === 0 && <Text color={PANE_THEME.soft}>{'  '}沒有其他 session 在執行</Text>}
       {rooms.length > 0 && (
         <Box flexDirection="column" marginTop={1}>
           {rooms.map((peer, index) => drawRoom(el, roomData, peer, index, frame))}
@@ -1272,7 +1272,7 @@ function drawPeers(el: Draw, data: ViewData, frame: number, roomCap = MAX_ROOMS)
         )
       })}
       {data.peers.length > shown && (
-        <Text dimColor>{'  '}還有 {data.peers.length - shown} 個{isTab ? '' : '；到 Sessions 分頁看全部'}</Text>
+        <Text color={PANE_THEME.soft}>{'  '}還有 {data.peers.length - shown} 個{isTab ? '' : '；到 Sessions 分頁看全部'}</Text>
       )}
     </Box>
   )
@@ -1295,7 +1295,7 @@ function drawFiles(el: Draw, data: ViewData, openFile: OpenFile): RenderElement 
   return (
     <Box flexDirection="column">
       {drawSectionTitle(el, '本 session 修改的檔案', data.files.length > 0 ? `${data.files.length}` : '', totals)}
-      {data.files.length === 0 && <Text dimColor>{'  '}這個 session 還沒有修改檔案</Text>}
+      {data.files.length === 0 && <Text color={PANE_THEME.soft}>{'  '}這個 session 還沒有修改檔案</Text>}
       {shown.map(file => (
         // A press anywhere on the row opens its diff; the button keeps one column at its left.
         <Button
@@ -1330,7 +1330,7 @@ function drawFiles(el: Draw, data: ViewData, openFile: OpenFile): RenderElement 
         </Button>
       ))}
       {data.files.length > shown.length && (
-        <Text dimColor>{'  '}還有 {data.files.length - shown.length} 個檔案</Text>
+        <Text color={PANE_THEME.soft}>{'  '}還有 {data.files.length - shown.length} 個檔案</Text>
       )}
     </Box>
   )
@@ -1605,7 +1605,7 @@ function drawSession(el: Draw, data: ViewData, frame: number): RenderElement {
       {drawSectionTitle(el, '目前 session', '', right)}
       {drawScanner(el, width, frame, active > 0)}
       {drawMainAside(el, data, items, frame, width, 999)}
-      {!hasSubagents && <Text dimColor>{'  '}還沒有 subagent；派工之後會從主對話分支出來。</Text>}
+      {!hasSubagents && <Text color={PANE_THEME.soft}>{'  '}還沒有 subagent；派工之後會從主對話分支出來。</Text>}
     </Box>
   )
 }
@@ -1697,7 +1697,7 @@ function drawMainAside(
 ): RenderElement {
   const { Box, Text } = el
   const [root, ...branches] = items
-  if (root === undefined) return <Text dimColor> </Text>
+  if (root === undefined) return <Text color={PANE_THEME.soft}> </Text>
   const sprite = spriteOf(data, root.row, 0, frame)
   const row = root.row
   const time = timeOf(row, data.now)
@@ -1712,14 +1712,14 @@ function drawMainAside(
         <Text weight="bold" color={row.color}>
           {row.title}
         </Text>
-        {time.length > 0 && <Text dimColor> {time}</Text>}
+        {time.length > 0 && <Text color={PANE_THEME.soft}> {time}</Text>}
       </Text>
       <Text wrap="truncate-end">
         <Text color={verbColorOf(row)} weight={row.phase === 'tool' ? 'bold' : 'regular'}>
           {row.verb}
           {dotsOf(row, frame)}
         </Text>
-        {row.detail.length > 0 && <Text dimColor> {row.detail}</Text>}
+        {row.detail.length > 0 && <Text color={PANE_THEME.soft}> {row.detail}</Text>}
       </Text>
     </Box>
   )

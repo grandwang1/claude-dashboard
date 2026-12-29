@@ -4,6 +4,7 @@
 import type { Elements, RenderElement } from 'claude-code'
 
 import type { FilePatch } from '../types'
+import { PAGE_RUNS, drawPatch, type Budget } from './code'
 import { PANE_THEME, type FileRow } from './view'
 
 /** Lines one edit's diff keeps; a drawing may hold 100,000 characters of code in all. */
@@ -11,6 +12,7 @@ const MAX_LINES = 400
 const MAX_CHARS = 16_000
 /** What the page draws in all, the latest edits first. */
 const PAGE_CHARS = 60_000
+const PAGE_LINES = 1_000
 
 type Hunk = { oldStart: number; newStart: number; lines: string[] }
 
@@ -68,7 +70,7 @@ export function diffOf(result: unknown): { source: string; hidden: number } {
 /** The changed files the tab lists above the diff. */
 const MAX_LISTED = 8
 
-type Draw = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button' | 'Code'>
+type Draw = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
 
 /** The diff tab: the changed files, and the diff of the one picked (the latest changed when none is). */
 export function drawDiff(
@@ -79,7 +81,7 @@ export function drawDiff(
   columns: number,
   open: (key: string) => Promise<void>,
 ): RenderElement {
-  const { Box, Text, Button, Code } = el
+  const { Box, Text, Button } = el
   const at = Math.max(0, files.findIndex(one => one.key === picked))
   const file = files[at]
   if (file === undefined) {
@@ -99,11 +101,15 @@ export function drawDiff(
   const latest = patches.filter(patch => patch.key === file.key).reverse()
   const shown: FilePatch[] = []
   let chars = 0
+  let lines = 0
   for (const patch of latest) {
-    if (shown.length > 0 && chars + patch.source.length > PAGE_CHARS) break
+    const size = patch.source.split('\n').length
+    if (shown.length > 0 && (chars + patch.source.length > PAGE_CHARS || lines + size > PAGE_LINES)) break
     shown.push(patch)
     chars += patch.source.length
+    lines += size
   }
+  const budget: Budget = { runs: PAGE_RUNS }
   const earlier = file.edits - shown.length
 
   return (
@@ -145,10 +151,10 @@ export function drawDiff(
               <Box flexGrow={1} flexShrink={1}>
                 <Text wrap="truncate-end">
                   <Text color={PANE_THEME.accent}>{isPicked ? '▸ ' : '  '}</Text>
-                  <Text color={isPicked ? PANE_THEME.text : PANE_THEME.soft} weight={isPicked ? 'bold' : 'regular'}>
+                  <Text color={PANE_THEME.text} weight={isPicked ? 'bold' : 'regular'}>
                     {one.name}
                   </Text>
-                  <Text color={PANE_THEME.line}> {one.dir}</Text>
+                  <Text color={PANE_THEME.soft}> {one.dir}</Text>
                 </Text>
               </Box>
               <Box flexShrink={0} marginLeft={1}>
@@ -195,7 +201,7 @@ export function drawDiff(
             <Text color={PANE_THEME.soft}> · {patch.by}</Text>
           </Text>
           {patch.source.length > 0 ? (
-            <Code source={patch.source} format="diff" path={file.name} />
+            drawPatch(el, patch.source, file.name, budget)
           ) : (
             <Text color={PANE_THEME.soft}>{'  '}這次修改沒有提供 diff（例如 notebook）</Text>
           )}
